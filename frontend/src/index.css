@@ -1,0 +1,347 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 15px;
+  }
+  body {
+    @apply bg-neutral-bg text-base text-neutral-text font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Cards: small radius (4–8px), soft diffused shadow, layered on light gray */
+  .card {
+    @apply bg-neutral-surface rounded-lg border border-slate-border shadow-card;
+  }
+  .card-elevated {
+    @apply bg-neutral-surface rounded-lg border border-slate-border shadow-card-hover;
+  }
+  .card-kpi {
+    @apply bg-neutral-surface rounded-lg border border-slate-border shadow-card p-4 transition-shadow duration-150 hover:shadow-card-hover;
+  }
+
+  /* Typography hierarchy (compact, enterprise) */
+  .text-kpi {
+    @apply text-2xl font-bold text-neutral-text tracking-tight;
+  }
+  .text-section-title {
+    @apply text-lg font-semibold text-neutral-text;
+  }
+  .text-label {
+    @apply text-xs font-medium text-neutral-muted uppercase tracking-wider;
+  }
+
+  /* Buttons: compact, clear */
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-sm font-semibold text-white bg-primary shadow-input transition-all duration-150 hover:bg-primary-hover active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-sm font-medium text-neutral-text bg-white border border-slate-border shadow-input transition-all duration-150 hover:bg-slate-soft hover:border-slate-300 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-neutral-muted transition-colors duration-150 hover:bg-slate-soft hover:text-neutral-text;
+  }
+
+  /* Form inputs: compact, minimal */
+  .input-modern {
+    @apply w-full rounded-lg border border-slate-border bg-white px-3 py-2 text-sm text-neutral-text shadow-input transition-all duration-150 placeholder:text-neutral-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary;
+  }
+  .select-modern {
+    @apply w-full min-h-[2.25rem] rounded-lg border border-slate-border bg-white px-3 py-2 text-sm font-medium text-neutral-text shadow-input transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer appearance-none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236A6D70' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    padding-right: 2rem;
+  }
+
+  /* Filter pills */
+  .filter-pill {
+    @apply inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer select-none;
+  }
+  .filter-pill-inactive {
+    @apply bg-slate-soft text-neutral-muted border border-transparent hover:bg-slate-200/80 hover:text-neutral-text;
+  }
+  .filter-pill-active {
+    @apply bg-primary-light text-primary border border-primary/20 shadow-input;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold;
+  }
+  .badge-success { @apply bg-success-light text-success; }
+  .badge-warning { @apply bg-warning-light text-warning; }
+  .badge-error { @apply bg-error-light text-error; }
+  .badge-primary { @apply bg-primary-light text-primary; }
+  .badge-muted { @apply bg-slate-soft text-neutral-muted; }
+
+  /* Tables: compact, faint grid */
+  .table-wrap {
+    @apply overflow-hidden rounded-lg border border-slate-border bg-white shadow-card;
+  }
+  .table-modern thead tr {
+    @apply bg-slate-soft/80 border-b border-slate-border;
+  }
+  .table-modern th {
+    @apply text-left px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-muted;
+  }
+  .table-modern td {
+    @apply px-4 py-2.5 text-sm text-neutral-text border-b border-slate-border/60 last:border-0;
+  }
+  .table-modern tbody tr {
+    @apply transition-colors duration-100 hover:bg-slate-soft/50;
+  }
+
+  /* Flow graph edge: pulsating while processing (green) */
+  .flow-edge-pulse {
+    animation: flow-edge-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes flow-edge-pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .flow-edge-pulse-green {
+    background-color: rgb(34 197 94);
+    animation: flow-edge-pulse 1.2s ease-in-out infinite;
+  }
+
+  /* Journey graph: center node (Sasai) pulse – more contrasted */
+  .journey-node-pulse {
+    animation: journey-node-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes journey-node-pulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.6);
+    }
+    50% {
+      box-shadow: 0 0 0 12px rgba(234, 179, 8, 0);
+    }
+  }
+  .journey-edge-pulse {
+    animation: journey-edge-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes journey-edge-pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+
+  /* Recon cycle hub–spoke graph */
+  .recon-stage-dot-pulse {
+    animation: recon-stage-dot-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes recon-stage-dot-pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(1.35);
+    }
+  }
+  .recon-hub-glow {
+    animation: recon-hub-glow 3s ease-in-out infinite;
+  }
+  @keyframes recon-hub-glow {
+    0%,
+    100% {
+      box-shadow: 0 8px 40px rgba(37, 99, 235, 0.35);
+    }
+    50% {
+      box-shadow:
+        0 8px 60px rgba(37, 99, 235, 0.55),
+        0 0 0 12px rgba(37, 99, 235, 0.08);
+    }
+  }
+  .recon-flow-dash {
+    animation: recon-flow-dash 1s linear infinite;
+  }
+  @keyframes recon-flow-dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes recon-modal-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes recon-modal-slide {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .recon-modal-backdrop {
+    animation: recon-modal-fade 0.2s ease;
+  }
+  .recon-modal-panel {
+    animation: recon-modal-slide 0.25s ease;
+  }
+
+  /* Recon cycle hub-spoke UI */
+  .recon-hub-header {
+    background: linear-gradient(135deg, #1e3a5f, #2563eb);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.25);
+  }
+  .recon-hub-progress-track {
+    width: 180px;
+    height: 8px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .recon-hub-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #86efac);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .recon-hub-exceptions-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+  }
+  .recon-hub-partner-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    max-width: 340px;
+  }
+  .recon-hub-partner-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  .recon-hub-partner-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.7rem;
+    color: white;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  .recon-hub-stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 5px;
+    font-size: 0.55rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .recon-hub-stage--completed { background: #dcfce7; color: #166534; }
+  .recon-hub-stage--in_progress { background: #fef3c7; color: #92400e; animation: recon-pulse-amber 1.2s ease-in-out infinite; }
+  .recon-hub-stage--pending { background: #f1f5f9; color: #94a3b8; }
+  .recon-hub-stage-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .recon-hub-stage-dot--completed { background: #22c55e; }
+  .recon-hub-stage-dot--in_progress { background: #f59e0b; }
+  .recon-hub-stage-dot--pending { background: #cbd5e1; }
+  .recon-hub-exception-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ef4444;
+    color: white;
+    border-radius: 50%;
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45);
+    border: 2px solid #f1f5f9;
+    z-index: 5;
+  }
+  .recon-hub-exception-badge:hover { transform: scale(1.15); }
+  .recon-hub-node {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1e3a5f, #2563eb);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(37, 99, 235, 0.35);
+    animation: recon-hub-glow 3s ease-in-out infinite;
+  }
+  .recon-hub-legend {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    font-size: 0.65rem;
+  }
+  .recon-hub-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  @keyframes recon-pulse-amber {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  @keyframes recon-hub-glow {
+    0%, 100% { box-shadow: 0 8px 40px rgba(37, 99, 235, 0.35); }
+    50% { box-shadow: 0 8px 60px rgba(37, 99, 235, 0.5), 0 0 0 12px rgba(37, 99, 235, 0.06); }
+  }
+
+  /* Search */
+  .search-wrap {
+    @apply relative flex items-center rounded-lg border border-slate-border bg-white shadow-input transition-all duration-150 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary;
+  }
+  .search-input {
+    @apply w-full rounded-lg border-0 bg-transparent py-2 pl-10 pr-3 text-sm text-neutral-text placeholder:text-neutral-muted focus:outline-none focus:ring-0;
+  }
+}

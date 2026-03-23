@@ -1,0 +1,537 @@
+openapi: 3.0.3
+info:
+  title: ReconSense API
+  description: Core API for reconciliation, exceptions, ingestion, and reports. All endpoints require authentication except /health and /auth/login. Tenant context is derived from the authenticated user.
+  version: 1.0.0
+
+servers:
+  - url: https://api.reconsense.example.com/v1
+    description: Production
+  - url: http://localhost:8000/v1
+    description: Local
+
+tags:
+  - name: Auth
+  - name: Batches
+  - name: Ingestion
+  - name: Exceptions
+  - name: Partners
+  - name: Reports
+  - name: Audit
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      tags: []
+      responses:
+        '200':
+          description: Service healthy
+
+  /auth/login:
+    post:
+      summary: Login (email + password)
+      operationId: login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: { type: string }
+                  token_type: { type: string, example: Bearer }
+                  expires_in: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /batches:
+    get:
+      summary: List recon batches
+      operationId: listBatches
+      tags: [Batches]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: partner_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: lob_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { type: string, enum: [created, ingested, matching, matched, failed] }
+        - name: from_date
+          in: query
+          schema: { type: string, format: date }
+        - name: to_date
+          in: query
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: Paginated list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/BatchSummary' } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create recon batch
+      operationId: createBatch
+      tags: [Batches]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                partner_id: { type: string, format: uuid }
+                lob_id: { type: string, format: uuid }
+                config_id: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /batches/{batch_id}:
+    get:
+      summary: Get batch by ID
+      operationId: getBatch
+      tags: [Batches]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Batch' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Run matching for batch
+      operationId: runMatching
+      tags: [Batches]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+      responses:
+        '200':
+          description: Matching started or completed (implementation-specific)
+        '409':
+          description: Batch already running or invalid state
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /batches/{batch_id}/files:
+    post:
+      summary: Upload file for batch (ingestion)
+      operationId: uploadFile
+      tags: [Ingestion]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+                type: { type: string, enum: [source, target] }
+      responses:
+        '201':
+          description: File accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileIngestion' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Idempotency key conflict
+        '422':
+          description: Validation failed (e.g. invalid format)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /batches/{batch_id}/exceptions:
+    get:
+      summary: List exceptions for batch
+      operationId: listExceptions
+      tags: [Exceptions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/BatchId'
+        - name: state
+          in: query
+          schema: { type: string, enum: [open, under_investigation, resolution_proposed, approved, rejected, closed] }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: Paginated list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ExceptionSummary' } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /exceptions/{exception_id}:
+    get:
+      summary: Get exception by ID
+      operationId: getException
+      tags: [Exceptions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: exception_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Exception' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      summary: Update exception state (propose, approve, reject, close)
+      operationId: updateException
+      tags: [Exceptions]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: exception_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [start_investigation, propose_resolution, approve, reject, close] }
+                resolution_type: { type: string }
+                comment: { type: string }
+      responses:
+        '200':
+          description: State updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Exception' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Invalid state transition
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /partners:
+    get:
+      summary: List partners
+      operationId: listPartners
+      tags: [Partners]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: Paginated list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/PartnerSummary' } }
+                  total: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /reports/revenue:
+    get:
+      summary: Revenue report (post-recon; by partner, LOB, period)
+      operationId: getRevenueReport
+      tags: [Reports]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: partner_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: lob_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: from_date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: to_date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Revenue / commission summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  by_partner: { type: array, items: { $ref: '#/components/schemas/RevenueByPartner' } }
+                  total_revenue: { type: number }
+                  total_commission_pay: { type: number }
+                  total_commission_receive: { type: number }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /audit:
+    get:
+      summary: Query audit log
+      operationId: getAuditLog
+      tags: [Audit]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: from_date
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to_date
+          in: query
+          schema: { type: string, format: date-time }
+        - name: actor_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: entity_type
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        '200':
+          description: Paginated audit events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/AuditEvent' } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    BatchId:
+      name: batch_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  schemas:
+    BatchSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string }
+        partner_id: { type: string, format: uuid }
+        lob_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+    Batch:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string }
+        partner_id: { type: string, format: uuid }
+        lob_id: { type: string, format: uuid }
+        config_snapshot: { type: object }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    FileIngestion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        batch_id: { type: string, format: uuid }
+        type: { type: string, enum: [source, target] }
+        status: { type: string }
+        row_count: { type: integer }
+        created_at: { type: string, format: date-time }
+    ExceptionSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        state: { type: string }
+        created_at: { type: string, format: date-time }
+    Exception:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        batch_id: { type: string, format: uuid }
+        state: { type: string }
+        source_record_id: { type: string }
+        target_record_id: { type: string }
+        assigned_to: { type: string, format: uuid }
+        resolution_type: { type: string }
+        resolution_comment: { type: string }
+        proposed_by: { type: string, format: uuid }
+        approved_by: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PartnerSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        code: { type: string }
+        commission_direction: { type: string, enum: [we_pay, we_receive] }
+    RevenueByPartner:
+      type: object
+      properties:
+        partner_id: { type: string, format: uuid }
+        partner_name: { type: string }
+        commission_direction: { type: string }
+        reconciled_amount: { type: number }
+        commission_amount: { type: number }
+    AuditEvent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        actor_id: { type: string, format: uuid }
+        action: { type: string }
+        entity_type: { type: string }
+        entity_id: { type: string }
+        payload: { type: object }
+        created_at: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { type: object }
+        request_id: { type: string }
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: VALIDATION_FAILED
+            message: Invalid request body
+    Unauthorized:
+      description: Unauthenticated
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

@@ -1,0 +1,534 @@
+{
+  "info": {
+    "name": "ReconSense API",
+    "description": "Backend API collection for ReconSense reconciliation platform. Base URL defaults to http://localhost:3001. Use **Login** then set the collection variable `userId` from the response (or set `x-user-id` header manually) for authenticated requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "userId", "value": "u1" }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "description": "Returns ok and timestamp. No auth required."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.user && json.user.id) {",
+                  "    pm.collectionVariables.set('userId', json.user.id);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@reconsense.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Demo: password is 'password'. Returns { user }. Script saves user.id to collection variable `userId`."
+          }
+        },
+        {
+          "name": "Me (current user)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Requires x-user-id header (or query userId). Returns { user } or 401."
+          }
+        }
+      ]
+    },
+    {
+      "name": "LOBs",
+      "item": [
+        {
+          "name": "List LOBs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/lobs"
+          }
+        },
+        {
+          "name": "Get LOB by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/lobs/lob-1"
+          }
+        },
+        {
+          "name": "Create LOB",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New LOB\",\n  \"code\": \"NLOB\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lobs"
+          }
+        },
+        {
+          "name": "Update LOB",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated LOB\",\n  \"code\": \"ULOB\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lobs/lob-1"
+          }
+        },
+        {
+          "name": "Delete LOB",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/lobs/lob-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Partners",
+      "item": [
+        {
+          "name": "List partners",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/partners"
+          }
+        },
+        {
+          "name": "Get partner by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/partners/p1"
+          }
+        },
+        {
+          "name": "Create partner",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Partner\",\n  \"code\": \"NP\",\n  \"commissionDirection\": \"we_receive\",\n  \"commissionRules\": { \"type\": \"percent\", \"value\": 5 }\n}"
+            },
+            "url": "{{baseUrl}}/api/partners"
+          }
+        },
+        {
+          "name": "Update partner",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Partner\",\n  \"code\": \"UP\"\n}"
+            },
+            "url": "{{baseUrl}}/api/partners/p1"
+          }
+        },
+        {
+          "name": "Delete partner",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/partners/p1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recon types",
+      "item": [
+        {
+          "name": "List recon types",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/recon-types"
+          }
+        },
+        {
+          "name": "Get recon type by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/recon-types/rt-1"
+          }
+        },
+        {
+          "name": "Create recon type",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"2-way recon\",\n  \"code\": \"2W\",\n  \"numberOfSides\": 2,\n  \"sideDefinitions\": [\n    { \"key\": \"source\", \"label\": \"Source\" },\n    { \"key\": \"target\", \"label\": \"Target\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/recon-types"
+          }
+        },
+        {
+          "name": "Update recon type",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated recon type\",\n  \"code\": \"URT\"\n}"
+            },
+            "url": "{{baseUrl}}/api/recon-types/rt-1"
+          }
+        },
+        {
+          "name": "Delete recon type",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/recon-types/rt-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batches",
+      "item": [
+        {
+          "name": "List batches",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/batches"
+          }
+        },
+        {
+          "name": "Get batch by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/batches/B-001"
+          }
+        },
+        {
+          "name": "Create batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": \"p1\",\n  \"lobId\": \"lob-1\",\n  \"reconTypeId\": \"rt-1\",\n  \"name\": \"My batch\"\n}"
+            },
+            "url": "{{baseUrl}}/api/batches"
+          }
+        },
+        {
+          "name": "Run matching",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/batches/B-001/run-matching",
+            "description": "Batch must be in created or ingested state. Returns { matchCount, exceptionCount, newMatches, newExceptions }."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "List files",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/files",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "files"],
+              "query": [{ "key": "batchId", "value": "B-001", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Upload file",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "batchId", "value": "B-001", "type": "text", "disabled": true },
+                { "key": "partnerId", "value": "p1", "type": "text", "disabled": true },
+                { "key": "lobId", "value": "lob-1", "type": "text", "disabled": true },
+                { "key": "side", "value": "source", "type": "text", "description": "source | target | upstream | downstream | sasai" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/files/upload",
+            "description": "Multipart: file (required). Optional: batchId, partnerId, lobId, side. CSV with headers; first row used for ref/amount/currency/date detection."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "List by batchId (query)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?batchId=B-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"],
+              "query": [{ "key": "batchId", "value": "B-001" }]
+            },
+            "description": "batchId query is required."
+          }
+        },
+        {
+          "name": "List by batch (path)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/transactions/by-batch/B-001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exceptions",
+      "item": [
+        {
+          "name": "List exceptions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/exceptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exceptions"],
+              "query": [
+                { "key": "batchId", "value": "B-001", "disabled": true },
+                { "key": "state", "value": "Open", "disabled": true },
+                { "key": "partnerId", "value": "p1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get exception by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/exceptions/EX-001"
+          }
+        },
+        {
+          "name": "Patch exception",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"Under investigation\",\n  \"assignedToId\": \"u2\",\n  \"assignedToName\": \"Jane Maker\",\n  \"proposal\": {\n    \"proposedBy\": \"Jane Maker\",\n    \"proposedAt\": \"2025-03-19T12:00:00Z\",\n    \"resolutionType\": \"Write-off\",\n    \"comment\": \"Small amount\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/exceptions/EX-001"
+          }
+        },
+        {
+          "name": "Put exception",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"Approved\",\n  \"resolutionType\": \"Write-off\",\n  \"resolutionComment\": \"Approved\",\n  \"closedAt\": \"2025-03-19T12:00:00Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/exceptions/EX-001",
+            "description": "Allowed fields: state, proposal, assignedToId, assignedToName, resolutionType, resolutionComment, closedAt."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Get user by id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/users/u1"
+          }
+        },
+        {
+          "name": "Create user",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@reconsense.com\",\n  \"displayName\": \"New User\",\n  \"role\": \"Viewer\",\n  \"lobIds\": [\"lob-1\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Updated Name\",\n  \"role\": \"Maker\",\n  \"lobIds\": [\"lob-1\", \"lob-2\"],\n  \"status\": \"Active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/u1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revenue",
+      "item": [
+        {
+          "name": "Revenue summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/revenue/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "revenue", "summary"],
+              "query": [
+                { "key": "lobId", "value": "lob-1", "disabled": true },
+                { "key": "partnerId", "value": "p1", "disabled": true },
+                { "key": "dateFrom", "value": "2025-01-01", "disabled": true },
+                { "key": "dateTo", "value": "2025-12-31", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revenue by LOB",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/revenue/by-lob",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "revenue", "by-lob"],
+              "query": [{ "key": "partnerId", "value": "p1", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Revenue by partner",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/revenue/by-partner",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "revenue", "by-partner"],
+              "query": [{ "key": "lobId", "value": "lob-1", "disabled": true }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approvals",
+      "item": [
+        {
+          "name": "List approvals",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": "{{baseUrl}}/api/approvals",
+            "description": "Returns exceptions in state 'Resolution proposed' (for checker approval)."
+          }
+        }
+      ]
+    }
+  ]
+}
